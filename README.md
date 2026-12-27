@@ -1,77 +1,64 @@
-# CampusFlow API
+# CampusFlow
 
-CampusFlow is a backend for campus event discovery and management. Students can find, save and register for events. Chapter organizers can prepare drafts, publish events and track participants.
+Campus events are easier to join when the details are in one place. CampusFlow is an API that helps students find workshops, save them for later and reserve a seat. Organizers can prepare an event, publish it and see who signed up.
 
-## Quick start
+This repository contains the backend. There is no separate website to open.
 
-Use Node.js **22.13 or newer**. Node 24 is recommended. The project uses built-in Node modules and SQLite, so there are no third-party packages to install. Some Node versions print an experimental SQLite warning.
+## Get it running
+
+You’ll need Node.js **22.13 or newer**. Node 24 is a good choice. The project uses Node’s built-in HTTP server and SQLite support, so there are no third-party packages to install. Depending on your Node version, SQLite may print an experimental warning.
 
 ```sh
 npm run setup
 npm start
 ```
 
-The API listens at [http://127.0.0.1:3000](http://127.0.0.1:3000). Open [the OpenAPI specification](http://127.0.0.1:3000/openapi.json) or [health check](http://127.0.0.1:3000/health) in a browser.
+Setup creates the database and adds a few example users and events. Starting the server applies any pending migrations. The API is now at [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
-`setup` applies migrations and inserts demo users and events. It can be run again without duplicating the seed data. Starting the server also applies any pending migrations. For an empty database, run `npm run migrate` instead of setup.
+Try [the health check](http://127.0.0.1:3000/health) or open [the OpenAPI document](http://127.0.0.1:3000/openapi.json). The latter describes the available routes and their request and response formats.
 
-## Try the two workflows
+## Take a quick tour
 
-The seed includes students `harshil` and `meera`, and organizers `aiden` and `riya`. The local demo selects a user with the `X-User-Id` header. This is **not production authentication**. Keep the demo on a trusted local machine.
+With the server running in one terminal, open another terminal in this folder and run:
 
-Discover upcoming events, then save and register for the seeded workshop.
+```sh
+npm run demo
+```
+
+The walkthrough finds upcoming events, saves the Web Development Lab for Harshil, registers him and then shows Aiden’s participant list. It makes those changes in your local demo database. Running it again reuses the existing save and registration.
+
+You can also make the requests yourself:
 
 ```sh
 curl http://127.0.0.1:3000/events
 curl -X PUT http://127.0.0.1:3000/events/web-lab/save -H "X-User-Id: harshil"
 curl -X POST http://127.0.0.1:3000/events/web-lab/registrations -H "X-User-Id: harshil"
-curl http://127.0.0.1:3000/me/registrations -H "X-User-Id: harshil"
-```
-
-As Aiden, list your events and see who registered for the workshop.
-
-```sh
-curl http://127.0.0.1:3000/me/events -H "X-User-Id: aiden"
 curl http://127.0.0.1:3000/events/web-lab/participants -H "X-User-Id: aiden"
 ```
 
-On Windows PowerShell, use `curl.exe` for the commands above or use `Invoke-RestMethod`:
+On Windows, use `curl.exe` or PowerShell’s `Invoke-RestMethod`. The other demo users are `meera` and `riya`. See [the API guide](docs/API.md) for creating a draft and publishing it.
 
-```powershell
-Invoke-RestMethod http://127.0.0.1:3000/events
-Invoke-RestMethod http://127.0.0.1:3000/me -Headers @{ 'X-User-Id' = 'harshil' }
-```
+## A note about identity
 
-See [API guide](docs/API.md) for creating and publishing your own event, all routes and error examples. The machine-readable OpenAPI 3.0 document is served at `/openapi.json`.
+The `X-User-Id` header selects a seeded user for local exercises. Anyone using the demo can select any of those users. It does **not** verify identity, so this version should stay on a trusted local machine. A public service would need a verified identity provider and account provisioning.
 
-## Configuration
+## Settings
 
-| Variable | Default | Purpose |
+| Variable | Default | What it controls |
 | --- | --- | --- |
-| `PORT` | `3000` | HTTP port |
+| `PORT` | `3000` | API port |
 | `HOST` | `127.0.0.1` | Listening address |
-| `DB_PATH` | `./data/campusflow.sqlite` | SQLite file path, relative to the working directory |
+| `DB_PATH` | `./data/campusflow.sqlite` | Database file |
+| `BASE_URL` | `http://127.0.0.1:3000` | Server used by the demo script |
 
-Variables can be set in your shell. To use a file, copy `.env.example` to `.env` and run `node --env-file=.env src/server.js`. Run setup with the same environment, for example `node --env-file=.env scripts/setup.js`. The npm scripts do not automatically read `.env`.
+Set variables in your shell, or copy `.env.example` to `.env` and use `node --env-file=.env scripts/setup.js` followed by `node --env-file=.env src/server.js`. The npm scripts do not load `.env` automatically.
 
-## Tests
+## Tests and design
 
 ```sh
 npm test
 ```
 
-Tests start an HTTP server with an isolated in-memory database. They cover discovery, identity and ownership rules, draft publishing, validation, saves, registration limits, cancellation and participant management.
+The tests use an isolated in-memory database and make real HTTP requests. They cover publishing, ownership, saves, registration limits, cancellation and the walkthrough.
 
-## Deployment status
-
-This is a local, single-instance demonstration. A public deployment is not included. The demo identity header must be replaced with a verified identity provider before exposing the API to real users. A hosted deployment also needs a persistent volume for the SQLite file. See [DESIGN.md](DESIGN.md) for trade-offs and next steps.
-
-## Project map
-
-- `src/app.js` — HTTP routes and JSON responses
-- `src/service.js` — event and registration rules
-- `src/db.js` and `migrations/` — database setup and migrations
-- `src/openapi.js` — API specification
-- `scripts/` and `src/seed.js` — setup and sample data
-- `tests/` — integration tests
-- [DESIGN.md](DESIGN.md) and [AI_USE.md](AI_USE.md) — design notes and AI disclosure
+Read [DESIGN.md](DESIGN.md) for the data model and trade-offs, [docs/API.md](docs/API.md) for the route guide, and [AI_USE.md](AI_USE.md) for the AI disclosure. This is a local, single-instance demo. A hosted version would also need persistent database storage and verified accounts.
