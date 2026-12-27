@@ -1,0 +1,16 @@
+{
+  "name": "campusflow-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Campus event discovery and registration API",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "setup": "node scripts/setup.js",
+    "test": "node --test"
+  }
+}
